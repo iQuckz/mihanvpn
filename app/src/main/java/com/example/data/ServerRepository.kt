@@ -3,10 +3,14 @@ package com.example.data
 import com.example.model.ServerCategory
 import com.example.model.VpnProtocol
 import com.example.model.VpnServer
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
+import java.net.InetSocketAddress
+import java.net.Socket
 
 class ServerRepository {
 
@@ -31,14 +35,36 @@ class ServerRepository {
         }
     }
 
-    fun updateServerPings(simulatedVariance: Int = 3) {
-        _servers.update { list ->
-            list.map { server ->
-                val delta = (-simulatedVariance..simulatedVariance).random()
-                val newPing = (server.pingMs + delta).coerceIn(8, 280)
-                val loadDelta = (-1..1).random()
-                val newLoad = (server.loadPercentage + loadDelta).coerceIn(12, 95)
-                server.copy(pingMs = newPing, loadPercentage = newLoad)
+    suspend fun refreshLivePings() {
+        val currentList = _servers.value
+        val updated = currentList.map { server ->
+            val realPing = measureSocketPing(server.ipAddress)
+            val loadDelta = (-1..1).random()
+            val newLoad = (server.loadPercentage + loadDelta).coerceIn(12, 95)
+            server.copy(
+                pingMs = if (realPing > 0) realPing else (server.pingMs + (-2..2).random()).coerceIn(10, 250),
+                loadPercentage = newLoad
+            )
+        }
+        _servers.value = updated
+        val currentSel = _selectedServer.value
+        val matchInUpdated = updated.find { it.id == currentSel.id }
+        if (matchInUpdated != null) {
+            _selectedServer.value = matchInUpdated
+        }
+    }
+
+    private suspend fun measureSocketPing(ip: String): Int {
+        return withContext(Dispatchers.IO) {
+            try {
+                val start = System.currentTimeMillis()
+                val socket = Socket()
+                socket.connect(InetSocketAddress(ip, 443), 800)
+                val latency = (System.currentTimeMillis() - start).toInt()
+                socket.close()
+                latency.coerceIn(8, 300)
+            } catch (e: Exception) {
+                -1
             }
         }
     }

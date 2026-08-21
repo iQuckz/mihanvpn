@@ -154,10 +154,11 @@ fun ServerItemCard(
                         style = MaterialTheme.typography.bodySmall
                     )
                     Text(
-                        text = server.supportedProtocols.firstOrNull()?.displayName ?: "WireGuard",
-                        color = SleekIndigoLight,
+                        text = server.ipAddress,
+                        color = SleekEmeraldLight,
                         style = MaterialTheme.typography.bodySmall,
-                        fontSize = 11.sp
+                        fontSize = 10.sp,
+                        fontFamily = FontFamily.Monospace
                     )
                 }
 

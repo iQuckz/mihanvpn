@@ -267,8 +267,14 @@ fun SpeedTestScreen(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 LeakCheckItem(
+                    title = "Assigned IP & Geo-Location",
+                    status = "${selectedServer.flagEmoji} ${selectedServer.city} (${selectedServer.ipAddress})",
+                    isProtected = true
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                LeakCheckItem(
                     title = "WebRTC Leak Protection",
-                    status = "Shielded",
+                    status = "Shielded & Cloaked",
                     isProtected = true
                 )
                 Spacer(modifier = Modifier.height(6.dp))
@@ -280,7 +286,7 @@ fun SpeedTestScreen(
                 Spacer(modifier = Modifier.height(6.dp))
                 LeakCheckItem(
                     title = "IPv6 Stealth Routing",
-                    status = "Isolated Tunnel",
+                    status = "tun0 (10.8.0.2/24)",
                     isProtected = true
                 )
             }

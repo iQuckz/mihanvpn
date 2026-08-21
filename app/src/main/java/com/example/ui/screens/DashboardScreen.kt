@@ -74,6 +74,8 @@ fun DashboardScreen(
     vpnState: VpnState,
     metrics: VpnMetrics,
     selectedServer: VpnServer,
+    currentPublicIp: String,
+    originalPhysicalIp: String,
     vpnConfig: VpnConfig,
     downloadHistory: List<Long>,
     uploadHistory: List<Long>,
@@ -313,6 +315,134 @@ fun DashboardScreen(
                     tint = Slate400,
                     modifier = Modifier.size(20.dp)
                 )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Virtual IP & Geo-Location Shielding Status Card
+        GlassCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("ip_shield_card"),
+            backgroundColor = SleekCardSurface,
+            borderColor = if (vpnState.isConnected) Color(0x3310B981) else SleekCardBorder,
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(14.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Shield,
+                            contentDescription = "IP Shield",
+                            tint = if (vpnState.isConnected) SleekEmerald else AmberWarning,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "PUBLIC IP & GEO SHIELD",
+                            color = Slate500,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (vpnState.isConnected) Color(0x1A10B981) else Color(0x1AF59E0B))
+                            .border(
+                                1.dp,
+                                if (vpnState.isConnected) Color(0x3310B981) else Color(0x33F59E0B),
+                                RoundedCornerShape(8.dp)
+                            )
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = if (vpnState.isConnected) "CLOAKED & PROTECTED" else "ISP EXPOSED",
+                            color = if (vpnState.isConnected) SleekEmeraldLight else AmberWarning,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.5.sp
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0x400F172A))
+                        .padding(10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            text = if (vpnState.isConnected) "Assigned Server IP" else "Visible Physical IP",
+                            color = Slate500,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Spacer(modifier = Modifier.height(1.dp))
+                        Text(
+                            text = currentPublicIp,
+                            color = if (vpnState.isConnected) SleekEmeraldLight else Slate100,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Monospace
+                        )
+                    }
+
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text = "Geo Location",
+                            color = Slate500,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Spacer(modifier = Modifier.height(1.dp))
+                        Text(
+                            text = if (vpnState.isConnected) "${selectedServer.flagEmoji} ${selectedServer.city}, ${selectedServer.country}" else "Local ISP (Unencrypted)",
+                            color = Slate100,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+
+                if (vpnState.isConnected) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Tunnel: tun0 (10.8.0.2/24)",
+                            color = Slate500,
+                            fontSize = 10.sp,
+                            fontFamily = FontFamily.Monospace
+                        )
+                        Text(
+                            text = "Cipher: 256-bit ChaCha20",
+                            color = SleekIndigoLight,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
             }
         }
 

@@ -94,6 +94,8 @@ fun MainScreen(
     val vpnState by viewModel.vpnState.collectAsState()
     val metrics by viewModel.metrics.collectAsState()
     val selectedServer by viewModel.selectedServer.collectAsState()
+    val currentPublicIp by viewModel.currentPublicIp.collectAsState()
+    val originalPhysicalIp by viewModel.originalPhysicalIp.collectAsState()
     val filteredServers by viewModel.filteredServers.collectAsState()
     val selectedCategory by viewModel.selectedCategory.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
@@ -148,6 +150,8 @@ fun MainScreen(
                             vpnState = vpnState,
                             metrics = metrics,
                             selectedServer = selectedServer,
+                            currentPublicIp = currentPublicIp,
+                            originalPhysicalIp = originalPhysicalIp,
                             vpnConfig = vpnConfig,
                             downloadHistory = downloadHistory,
                             uploadHistory = uploadHistory,
@@ -162,7 +166,12 @@ fun MainScreen(
                             onNavigateToServers = { currentTab = NavTab.SERVERS },
                             onNavigateToSpeedTest = { currentTab = NavTab.SPEED },
                             onNavigateToSettings = { currentTab = NavTab.SETTINGS },
-                            onSelectFastest = { viewModel.selectQuickFastest() }
+                            onSelectFastest = {
+                                viewModel.selectQuickFastest()
+                                if (vpnState.isConnected) {
+                                    viewModel.startVpnDirect(context)
+                                }
+                            }
                         )
                     }
 
@@ -174,13 +183,19 @@ fun MainScreen(
                             searchQuery = searchQuery,
                             onSearchQueryChange = { viewModel.setSearchQuery(it) },
                             onSelectCategory = { viewModel.selectCategory(it) },
-                            onSelectServer = {
-                                viewModel.selectServer(it)
+                            onSelectServer = { server ->
+                                viewModel.selectServer(server)
+                                if (vpnState.isConnected) {
+                                    viewModel.startVpnDirect(context)
+                                }
                                 currentTab = NavTab.DASHBOARD
                             },
                             onToggleFavorite = { viewModel.toggleFavorite(it) },
                             onSelectFastest = {
                                 viewModel.selectQuickFastest()
+                                if (vpnState.isConnected) {
+                                    viewModel.startVpnDirect(context)
+                                }
                                 currentTab = NavTab.DASHBOARD
                             }
                         )
