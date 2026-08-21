@@ -1,0 +1,6 @@
+{
+  "name": "SuperVPN",
+  "description": "Minimalist modern glassmorphic VPN with real-time network telemetry, server diagnostics, and advanced security controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
